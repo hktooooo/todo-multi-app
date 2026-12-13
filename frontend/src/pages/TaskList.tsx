@@ -66,23 +66,25 @@ function TaskCard({
             <div className="task-actions">
                 <span className="task-status">{task.status}</span>
 
-                <button
-                    className="edit-button"
-                    onClick={() =>
-                        openEditModal(task)
-                    }
-                >
-                    編集
-                </button>
+                <div className="task-actions-buttons">
+                    <button
+                        className="edit-button"
+                        onClick={() =>
+                            openEditModal(task)
+                        }
+                    >
+                        編集
+                    </button>
 
-                <button
-                    className="delete-button"
-                    onClick={() =>
-                        deleteTask(task.id)
-                    }
-                >
-                    削除
-                </button>
+                    <button
+                        className="delete-button"
+                        onClick={() =>
+                            deleteTask(task.id)
+                        }
+                    >
+                        削除
+                    </button>
+                </div>
             </div>
         </div>
     );
