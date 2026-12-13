@@ -25,3 +25,9 @@
     border: none;
     cursor: pointer;
 }
+
+.container a {
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+}
