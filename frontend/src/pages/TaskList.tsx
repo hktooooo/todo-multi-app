@@ -21,7 +21,6 @@ import "./TaskList.css";
 
 function TaskCard({
     task,
-    updateStatus,
     openEditModal,
     deleteTask,
 }: any) {
