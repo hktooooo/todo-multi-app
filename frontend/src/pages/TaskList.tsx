@@ -63,25 +63,27 @@ function TaskCard({
 
             <p>{task.description}</p>
 
-            <span>{task.status}</span>
+            <div className="task-actions">
+                <span className="task-status">{task.status}</span>
 
-            <button
-                className="edit-button"
-                onClick={() =>
-                    openEditModal(task)
-                }
-            >
-                編集
-            </button>
+                <button
+                    className="edit-button"
+                    onClick={() =>
+                        openEditModal(task)
+                    }
+                >
+                    編集
+                </button>
 
-            <button
-                className="delete-button"
-                onClick={() =>
-                    deleteTask(task.id)
-                }
-            >
-                削除
-            </button>
+                <button
+                    className="delete-button"
+                    onClick={() =>
+                        deleteTask(task.id)
+                    }
+                >
+                    削除
+                </button>
+            </div>
         </div>
     );
 }
@@ -128,6 +130,9 @@ function TaskList() {
     // 追加フォーム
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
+
+    // タスク追加フォームの表示状態
+    const [showTaskForm, setShowTaskForm] = useState(false);
 
     // 編集モーダル
     const [editingTask, setEditingTask]
@@ -411,6 +416,7 @@ function TaskList() {
             // リセット
             setTitle("");
             setDescription("");
+            setShowTaskForm(false);
 
             // 再取得
             fetchTasks();
@@ -659,203 +665,309 @@ function TaskList() {
     // -------------------------
 
     return (
-        <>
-            {/* project追加フォーム */}
-            <div className="project-form">
-                <input
-                    type="text"
-                    placeholder="project名"
-                    value={projectName}
-                    onChange={(e) =>
-                        setProjectName(e.target.value)
-                    }
-                />
+        <div className="task-page">
 
-                <button onClick={addProject}>
-                    追加
+            {/* =========================
+            ヘッダー
+        ========================= */}
+            <header className="task-header">
+
+                <div className="task-header-title">
+                    Todo Manager
+                </div>
+
+                <button
+                    className="logout-button"
+                    onClick={logout}
+                >
+                    ログアウト
                 </button>
-            </div>
 
-            {/* project一覧 */}
-            <div className="project-list">
-                {projects.map((project) => (
-                    <div
-                        key={project.id}
-                        className="project-item"
-                    >
-                        <button
-                            onClick={() =>
-                                setCurrentProjectId(project.id)
+            </header>
+
+
+            <div className="task-main">
+
+                {/* =========================
+                左サイドバー
+            ========================= */}
+                <aside className="project-sidebar">
+
+                    <div className="project-title">
+                        PROJECT
+                    </div>
+
+
+                    {/* Project追加 */}
+                    <div className="project-create">
+
+                        <input
+                            type="text"
+                            placeholder="project名"
+                            value={projectName}
+                            onChange={(e) =>
+                                setProjectName(e.target.value)
                             }
-                        >
-                            {project.name}
+                        />
+
+                        <button onClick={addProject}>
+                            ＋ 新規作成
                         </button>
 
+                    </div>
+
+
+                    {/* Project一覧 */}
+                    <div className="project-list">
+
+                        {projects.map((project) => (
+
+                            <div
+                                key={project.id}
+                                className={`project-item ${currentProjectId === project.id
+                                    ? "active"
+                                    : ""
+                                    }`}
+                            >
+
+                                <button
+                                    className="project-select"
+                                    onClick={() =>
+                                        setCurrentProjectId(
+                                            project.id
+                                        )
+                                    }
+                                >
+                                    {project.name}
+                                </button>
+
+
+                                <button
+                                    className="project-menu"
+                                    onClick={() =>
+                                        deleteProject(project.id)
+                                    }
+                                >
+                                    ⋮
+                                </button>
+
+                            </div>
+
+                        ))}
+
+                    </div>
+
+                </aside>
+
+
+                {/* =========================
+                メインコンテンツ
+            ========================= */}
+                <main className="task-content">
+
+                    {/* Projectヘッダー */}
+                    <div className="project-header">
+
+                        <h1>
+                            {
+                                projects.find(
+                                    (project) =>
+                                        project.id ===
+                                        currentProjectId
+                                )?.name
+                            }
+                        </h1>
+
                         <button
-                            onClick={() =>
-                                deleteProject(project.id)
-                            }
+                            className="add-task-button"
+                            onClick={() => setShowTaskForm(true)}
                         >
-                            削除
+                            ＋ タスク追加
                         </button>
-                    </div>
-                ))}
-            </div>
-
-            {/* main */}
-            <div className="task-container">
-
-                {/* 追加フォーム */}
-                <div className="task-form">
-
-                    <input
-                        className="task-input"
-                        type="text"
-                        placeholder="タスク名"
-                        value={title}
-                        onChange={(e) =>
-                            setTitle(e.target.value)
-                        }
-                        onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                                addTask();
-                            }
-                        }}
-                    />
-
-                    <textarea
-                        className="task-textarea"
-                        placeholder="説明"
-                        value={description}
-                        onChange={(e) =>
-                            setDescription(e.target.value)
-                        }
-                    />
-
-                    <button
-                        className="add-button"
-                        onClick={addTask}
-                    >
-                        追加
-                    </button>
-                </div>
-
-                {/* header */}
-                <div className="header">
-                    <h1>タスク一覧</h1>
-
-                    <button
-                        className="logout-button"
-                        onClick={logout}
-                    >
-                        ログアウト
-                    </button>
-                </div>
-
-                {/* task一覧 */}
-                <DndContext onDragEnd={handleDragEnd}>
-                    <div className="kanban-board">
-
-                        <KanbanColumn
-                            id="todo"
-                            title="TODO"
-                        >
-                            {todoTasks.map((task) => (
-                                <TaskCard
-                                    key={task.id}
-                                    task={task}
-                                    updateStatus={updateStatus}
-                                    openEditModal={openEditModal}
-                                    deleteTask={deleteTask}
-                                />
-                            ))}
-                        </KanbanColumn>
-
-                        <KanbanColumn
-                            id="doing"
-                            title="DOING"
-                        >
-                            {doingTasks.map((task) => (
-                                <TaskCard
-                                    key={task.id}
-                                    task={task}
-                                    updateStatus={updateStatus}
-                                    openEditModal={openEditModal}
-                                    deleteTask={deleteTask}
-                                />
-                            ))}
-                        </KanbanColumn>
-
-                        <KanbanColumn
-                            id="done"
-                            title="DONE"
-                        >
-                            {doneTasks.map((task) => (
-                                <TaskCard
-                                    key={task.id}
-                                    task={task}
-                                    updateStatus={updateStatus}
-                                    openEditModal={openEditModal}
-                                    deleteTask={deleteTask}
-                                />
-                            ))}
-                        </KanbanColumn>
 
                     </div>
-                </DndContext>
-            </div >
 
-            {/* モーダル */}
-            {
-                editingTask && (
 
-                    <div className="modal-overlay">
+                    {/* =========================
+                    タスク追加フォーム
+                ========================= */}
+                    {showTaskForm && (
 
-                        <div className="modal">
-
-                            <h2>タスク編集</h2>
+                        <div className="task-form">
 
                             <input
                                 className="task-input"
                                 type="text"
-                                value={editTitle}
+                                placeholder="タスク名"
+                                value={title}
                                 onChange={(e) =>
-                                    setEditTitle(
-                                        e.target.value
-                                    )
+                                    setTitle(e.target.value)
                                 }
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                        addTask();
+                                    }
+                                }}
                             />
 
                             <textarea
                                 className="task-textarea"
-                                value={editDescription}
+                                placeholder="説明"
+                                value={description}
                                 onChange={(e) =>
-                                    setEditDescription(
-                                        e.target.value
-                                    )
+                                    setDescription(e.target.value)
                                 }
                             />
 
-                            <div className="modal-buttons">
+                            <div className="task-form-buttons">
 
-                                <button onClick={saveTask}>
-                                    保存
+                                <button
+                                    className="add-button"
+                                    onClick={addTask}
+                                >
+                                    追加
                                 </button>
 
                                 <button
-                                    onClick={() =>
-                                        setEditingTask(null)
-                                    }
+                                    className="cancel-button"
+                                    onClick={() => {
+                                        setShowTaskForm(false);
+                                        setTitle("");
+                                        setDescription("");
+                                    }}
                                 >
                                     キャンセル
                                 </button>
 
                             </div>
+
                         </div>
+
+                    )}
+
+                    {/* =========================
+                    Kanban
+                ========================= */}
+                    <DndContext onDragEnd={handleDragEnd}>
+
+                        <div className="kanban-board">
+
+                            {/* TODO */}
+                            <KanbanColumn
+                                id="todo"
+                                title="TODO"
+                            >
+                                {todoTasks.map((task) => (
+
+                                    <TaskCard
+                                        key={task.id}
+                                        task={task}
+                                        updateStatus={updateStatus}
+                                        openEditModal={openEditModal}
+                                        deleteTask={deleteTask}
+                                    />
+
+                                ))}
+                            </KanbanColumn>
+
+
+                            {/* DOING */}
+                            <KanbanColumn
+                                id="doing"
+                                title="DOING"
+                            >
+                                {doingTasks.map((task) => (
+
+                                    <TaskCard
+                                        key={task.id}
+                                        task={task}
+                                        updateStatus={updateStatus}
+                                        openEditModal={openEditModal}
+                                        deleteTask={deleteTask}
+                                    />
+
+                                ))}
+                            </KanbanColumn>
+
+
+                            {/* DONE */}
+                            <KanbanColumn
+                                id="done"
+                                title="DONE"
+                            >
+                                {doneTasks.map((task) => (
+
+                                    <TaskCard
+                                        key={task.id}
+                                        task={task}
+                                        updateStatus={updateStatus}
+                                        openEditModal={openEditModal}
+                                        deleteTask={deleteTask}
+                                    />
+
+                                ))}
+                            </KanbanColumn>
+
+                        </div>
+
+                    </DndContext>
+
+                </main>
+
+            </div>
+
+
+            {/* =========================
+            タスク編集モーダル
+        ========================= */}
+            {editingTask && (
+
+                <div className="modal-overlay">
+
+                    <div className="modal">
+
+                        <h2>タスク編集</h2>
+
+                        <input
+                            className="task-input"
+                            type="text"
+                            value={editTitle}
+                            onChange={(e) =>
+                                setEditTitle(e.target.value)
+                            }
+                        />
+
+                        <textarea
+                            className="task-textarea"
+                            value={editDescription}
+                            onChange={(e) =>
+                                setEditDescription(e.target.value)
+                            }
+                        />
+
+                        <div className="modal-buttons">
+
+                            <button onClick={saveTask}>
+                                保存
+                            </button>
+
+                            <button
+                                onClick={() =>
+                                    setEditingTask(null)
+                                }
+                            >
+                                キャンセル
+                            </button>
+
+                        </div>
+
                     </div>
-                )
-            }
-        </>
+
+                </div>
+
+            )}
+
+        </div>
     );
 }
 
